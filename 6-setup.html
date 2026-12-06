@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ضبط بيانات المحل — دفتر المحل</title>
+<style>
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f6f8;color:#101828;margin:0;
+  display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border:1px solid #e4e8ee;border-radius:10px;padding:22px;max-width:420px;width:100%;text-align:center}
+h1{font-size:18px;margin:0 0 6px}
+p{font-size:13px;color:#475467;line-height:1.8;margin:0 0 14px}
+img{max-width:160px;height:auto;margin:0 auto 12px;display:block}
+.btn{display:block;width:100%;padding:14px;border-radius:8px;border:1px solid #0e7a48;background:#0e7a48;
+  color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.ok{color:#0e7a48;font-weight:800}
+</style>
+</head>
+<body>
+<div class="card">
+  <img id="lg" src="logo-al-shams.png" alt="">
+  <h1 id="ttl">ضبط بيانات المحل</h1>
+  <p id="msg">دوس الزر مرة واحدة، وهيتحفظ اسم المحل واللوجو على الجهاز ده بس.</p>
+  <button class="btn" id="go" onclick="apply()">حفظ وفتح البرنامج</button>
+</div>
+<script>
+var SHOP='الشمس للتجارة والتوزيع';
+var KEY='dafter-v3';
+function msg(t,ok){var m=document.getElementById('msg');m.innerHTML=t;if(ok)m.className='ok';}
+function apply(){
+  var btn=document.getElementById('go');
+  btn.disabled=true;msg('جاري الحفظ…');
+  var img=new Image();
+  img.onload=function(){
+    var w=320,h=Math.round(img.height*(320/img.width));
+    if(h>320){h=320;w=Math.round(img.width*(320/img.height));}
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+    var logo='';
+    try{logo=c.toDataURL('image/png');}catch(e){}
+    var raw=null,st=null;
+    try{raw=localStorage.getItem(KEY);}catch(e){}
+    try{st=raw?JSON.parse(raw):null;}catch(e){st=null;}
+    if(!st||typeof st!=='object'){
+      st={v:3,shop:SHOP,products:[],customers:[],suppliers:[],invoices:[],purchases:[],expenses:[],
+          meta:{createdAt:Date.now(),seq:{inv:1,pur:1}}};
+    }
+    st.shop=SHOP;
+    if(logo) st.shopLogo=logo;
+    try{
+      localStorage.setItem(KEY,JSON.stringify(st));
+      msg('تم ✅ اسم المحل واللوجو اتحفظوا على الجهاز ده.','ok');
+      setTimeout(function(){location.href='./';},900);
+    }catch(e){
+      msg('المتصفح مش قادر يحفظ — جرّب تفتح الصفحة من نفس البرنامج.');
+      btn.disabled=false;
+    }
+  };
+  img.onerror=function(){
+    // still set the name even if the logo file failed to load
+    var raw=null,st=null;
+    try{raw=localStorage.getItem(KEY);}catch(e){}
+    try{st=raw?JSON.parse(raw):null;}catch(e){st=null;}
+    if(!st||typeof st!=='object'){st={v:3,shop:SHOP,products:[],customers:[],suppliers:[],invoices:[],purchases:[],expenses:[],meta:{createdAt:Date.now(),seq:{inv:1,pur:1}}};}
+    st.shop=SHOP;
+    try{localStorage.setItem(KEY,JSON.stringify(st));msg('تم حفظ الاسم. اللوجو اترفع يدوي من الإعدادات.','ok');
+      setTimeout(function(){location.href='./';},1200);}
+    catch(e){msg('المتصفح مش قادر يحفظ.');btn.disabled=false;}
+  };
+  img.src='logo-al-shams.png?t='+Date.now();
+}
+</script>
+</body>
+</html>
