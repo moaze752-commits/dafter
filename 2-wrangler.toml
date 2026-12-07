@@ -1,0 +1,16 @@
+name = "dafter"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# The app itself is served from this Worker as static assets, so the app and the
+# licence API share one origin. The assets are the app files in the repo root;
+# .assetsignore keeps the Worker code and config out of the public assets.
+[assets]
+directory = "./"
+binding = "ASSETS"
+
+# Workers Builds deploys this Worker from this repository.
+[[d1_databases]]
+binding = "DB"
+database_name = "dafter-licences"
+database_id = "23647e20-ef11-47df-9d1b-46c6d5c15584"
