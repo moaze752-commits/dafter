@@ -1,9 +1,0 @@
-name = "dafter"
-main = "worker.js"
-compatibility_date = "2026-12-01"
-
-# Workers Builds deploys this Worker from this repository.
-[[d1_databases]]
-binding = "DB"
-database_name = "dafter-licences"
-database_id = "23647e20-ef11-47df-9d1b-46c6d5c15584"
